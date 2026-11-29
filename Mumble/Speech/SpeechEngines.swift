@@ -112,6 +112,13 @@ final class SpeechEngines {
     let whisper = WhisperEngine()
     @ObservationIgnored private var work: Task<Void, Never>?
 
+    init() {}
+
+    /// Fixed at `status`: for pictures of the setup window.
+    init(showing status: WhisperStatus) {
+        whisperStatus = status
+    }
+
     /// At launch: loads Whisper in the background if it's the chosen engine.
     func launch() {
         whisperStatus = WhisperEngine.isDownloaded ? .loading : .notDownloaded

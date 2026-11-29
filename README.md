@@ -38,6 +38,19 @@ locally, and you'll be asked again after each install. If macOS says Accessibili
 doesn't work, remove Mumble from the list in System Settings › Privacy & Security › Accessibility and add it
 again.
 
+### Sharing it
+
+```bash
+./scripts/make-dmg.sh
+```
+
+This makes `build/Mumble-<version>.dmg` to send to someone who doesn't build it themselves. It holds Mumble, an
+Applications shortcut and [Read Me First.html](scripts/dmg/Read%20Me%20First.html), which takes them through
+installing it. Without a Developer ID it isn't notarised, so macOS asks them to confirm it once, in System
+Settings › Privacy & Security. When Mumble opens, its welcome window takes them through the permissions and lets
+them try it (`./scripts/setup-pictures.sh` draws that window, so you can see it without a fresh Mac). Sign each
+update with the same certificate so their permissions stay, and raise `MARKETING_VERSION` in `project.yml`.
+
 ## Tests
 
 ```bash

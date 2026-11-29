@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installing Mumble</title>
+<style>
+  :root { color-scheme: light dark; --muted: #6b6b70; --box: #f4f4f6; --line: #e2e2e6; --accent: #0a64d6; }
+  @media (prefers-color-scheme: dark) { :root { --muted: #a1a1a8; --box: #232326; --line: #36363b; --accent: #4c9bff; } }
+  body { font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; max-width: 640px; margin: 48px auto; padding: 0 24px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 19px; margin: 36px 0 8px; }
+  p.lead { color: var(--muted); margin-top: 0; }
+  ol { padding-left: 22px; }
+  li { margin: 8px 0; }
+  li::marker { font-weight: 600; }
+  .box { background: var(--box); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; margin: 16px 0; }
+  .box p { margin: 6px 0; }
+  code, kbd { font: 14px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; }
+  pre { background: var(--box); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; }
+  .muted { color: var(--muted); font-size: 14px; }
+  b { font-weight: 600; }
+</style>
+</head>
+<body>
+
+<h1>Installing Mumble</h1>
+<p class="lead">Hold a shortcut, talk, and let go: what you said is typed where your cursor is. It takes about two minutes to install.</p>
+
+<div class="box">
+  <p><b>You need</b> a Mac with Apple silicon (M1 or later) on macOS 26 Tahoe, and about 1 GB of free space.</p>
+  <p><b>For the best results</b>, turn on Apple Intelligence (System Settings › Apple Intelligence &amp; Siri). It tidies what you say. Without it, the text goes in just as you said it.</p>
+</div>
+
+<h2>1. Drag Mumble into Applications</h2>
+<p>In this window, drag the Mumble icon onto the Applications folder. Then eject the Mumble disk image (in Finder's sidebar), as you don't need it any more.</p>
+
+<h2>2. Open it the first time</h2>
+<p>Mumble isn't from the App Store, so the first time macOS asks you to confirm you want it:</p>
+<ol>
+  <li>Open your Applications folder and double-click <b>Mumble</b>.</li>
+  <li>macOS says it can't verify Mumble. Click <b>Done</b> (not Move to Bin).</li>
+  <li>Open <b>System Settings › Privacy &amp; Security</b> and scroll down to the Security section.</li>
+  <li>Next to “Mumble was blocked to protect your Mac”, click <b>Open Anyway</b>, enter your password, then click <b>Open Anyway</b> again.</li>
+</ol>
+<p>You only do this once. After that, Mumble opens like any other app, and it opens by itself when you log in.</p>
+
+<p class="muted">Happy using Terminal? This one command does step 2 for you, then double-click Mumble as normal:</p>
+<pre><code>xattr -dr com.apple.quarantine /Applications/Mumble.app</code></pre>
+
+<h2>3. Follow the welcome window</h2>
+<p>Mumble opens a welcome window that takes you through the rest:</p>
+<ol>
+  <li><b>Microphone:</b> click Allow… and then Allow, so it can hear you.</li>
+  <li><b>Accessibility:</b> click Open Settings…, then turn on Mumble in the list. This lets it type into other apps.</li>
+  <li><b>Try it:</b> click in the box, hold <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>M</kbd> (Control, Option and M), say something, and let go.</li>
+</ol>
+<p>The first time, Mumble downloads its speech model (630 MB) and sets it up, which takes a few minutes. You can use it straight away: it uses Apple's built-in speech recognition until then.</p>
+
+<h2>Using it</h2>
+<ul>
+  <li><b>Hold to talk:</b> hold the shortcut while you talk, and let go to type it.</li>
+  <li><b>Hands-free:</b> double tap the shortcut, talk as long as you like, then press it again.</li>
+  <li><b>Cancel:</b> press <kbd>Esc</kbd> or click ✕ on the black widget at the bottom of the screen.</li>
+  <li><b>Settings:</b> click the waveform in the menu bar, or Mumble in the Dock. You can use fn, another key or a mouse button instead, and add names and words you want spelled your way.</li>
+</ul>
+
+<h2>Updates</h2>
+<p>When you get a new version, quit Mumble (menu bar › Quit Mumble), drag the new one into Applications and choose Replace. Your settings and permissions stay.</p>
+
+<h2>Privacy</h2>
+<p>Everything happens on your Mac. Nothing you say is sent anywhere, and recordings aren't kept unless you turn that on in Settings.</p>
+
+<h2>Removing it</h2>
+<p>Quit Mumble, then drag it from Applications to the Bin. To remove its speech model too, delete <code>~/Library/Application Support/Mumble</code>.</p>
+
+</body>
+</html>

@@ -8,7 +8,7 @@ struct MenuContent: View {
         if let timing = app.controller.lastTiming {
             Text("Last one took \(timing, format: .number.precision(.fractionLength(1))) s")
         }
-        if !app.permissions.allGranted {
+        if !app.permissions.allGranted || AppLocation.isOnDiskImage {
             Button("Finish Setting Up…") { app.showSetup() }
         }
         Divider()

@@ -74,7 +74,8 @@ final class AppModel {
         shortcuts.onInputChange()
         input.start()
         widget = WidgetController(controller: controller)
-        LoginItem.setUpOnFirstLaunch()
+        // Not from the disk image: the login item would point at a copy that goes away.
+        if !AppLocation.isOnDiskImage { LoginItem.setUpOnFirstLaunch() }
         speech.launch()
         Task { [transcriber] in
             do {
@@ -83,7 +84,7 @@ final class AppModel {
                 Log.speech.error("Speech model not ready: \(error.localizedDescription, privacy: .public)")
             }
         }
-        if !permissions.allGranted { showSetup() }
+        if !permissions.allGranted || AppLocation.isOnDiskImage { showSetup() }
     }
 
     /// "Hold ⌃⌥M to talk", for the menu and setup text.
@@ -95,7 +96,10 @@ final class AppModel {
 
     func showSetup() {
         setupWindow.show(title: "Set Up Mumble") {
-            SetupView(app: self) { [setupWindow] in setupWindow.close() }
+            SetupView(
+                permissions: permissions, speech: speech, triggerHint: triggerHint,
+                openSettings: { [weak self] in self?.showSettings() }
+            ) { [setupWindow] in setupWindow.close() }
         }
     }
 

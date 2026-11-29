@@ -94,6 +94,16 @@ Push-to-talk dictation app for macOS (replaces Wispr Flow). See README.md for wh
   runs the recordings through each engine and writes `comparison.html`. Whisper's first model load on the
   Neural Engine takes about 3.5 minutes, every time from the command line.
 - **Privacy:** nothing leaves the Mac by default.
+- **Sharing:** `scripts/make-dmg.sh` makes `build/Mumble-<version>.dmg` (Mumble, an Applications shortcut and
+  `scripts/dmg/Read Me First.html`), signed like `install.sh`. There's no Developer ID, so it isn't notarised: the
+  guide takes them through Privacy & Security › Open Anyway. Sign updates with the same certificate so their
+  permissions survive; bump `MARKETING_VERSION` for each one. The setup window (shown until both permissions are
+  allowed, or while running from the disk image) is the welcome: move to Applications, permissions, Apple
+  Intelligence, Whisper, and a "Try it" box. Mumble's own text boxes are filled in directly (`OwnField`), since
+  Accessibility calls into Mumble itself would wait on the main thread. No login item while it runs from the disk
+  image (`AppLocation`). `scripts/setup-pictures.sh` draws the welcome window in three states (light and dark) to
+  check it without a fresh Mac. Its Form needs `fixedSize` vertically: the window takes its size from it, and a
+  Form alone asks for none.
 
 ## Conventions
 
@@ -108,4 +118,6 @@ Push-to-talk dictation app for macOS (replaces Wispr Flow). See README.md for wh
 ## Commands
 
 - Install: `./scripts/install.sh`
+- Disk image to share: `./scripts/make-dmg.sh`
+- Pictures of the welcome window: `./scripts/setup-pictures.sh`
 - Test: `xcodegen generate && xcodebuild test -project Mumble.xcodeproj -scheme Mumble -destination 'platform=macOS,arch=arm64'`

@@ -19,8 +19,37 @@ final class AXField: FocusedField {
     }
 }
 
+/// A text box in one of Mumble's own windows (the setup window's "Try it" box, Settings). Accessibility calls
+/// into Mumble itself would wait on the main thread they're made from, so these are handled directly.
+@MainActor
+final class OwnField: @MainActor FocusedField {
+    weak var textView: NSTextView?
+
+    init(_ textView: NSTextView) {
+        self.textView = textView
+    }
+
+    var isSecure: Bool {
+        textView?.delegate is NSSecureTextField
+    }
+
+    func isSame(as other: any FocusedField) -> Bool {
+        guard let other = other as? OwnField, let textView else { return false }
+        return other.textView === textView
+    }
+
+    var textBeforeCursor: String {
+        guard let textView else { return "" }
+        let string = textView.string as NSString
+        let location = min(textView.selectedRange().location, string.length)
+        return string.substring(to: location)
+    }
+}
+
 @MainActor
 final class AccessibilitySystem: SystemUI {
+    private static let ownPID = ProcessInfo.processInfo.processIdentifier
+
     /// Seconds to wait for another app to answer an Accessibility call (macOS waits 6 by default). An app that's
     /// busy or hung would otherwise freeze Mumble with it; if it doesn't answer, the text is pasted or copied.
     static let messagingTimeout: Float = 1
@@ -40,6 +69,9 @@ final class AccessibilitySystem: SystemUI {
     }
 
     func focusedField(in pid: pid_t) -> (any FocusedField)? {
+        if pid == Self.ownPID {
+            return (NSApp.keyWindow?.firstResponder as? NSTextView).map(OwnField.init)
+        }
         guard AXIsProcessTrusted() else { return nil }
         let app = AXUIElementCreateApplication(pid)
         // Electron apps (Slack, Cursor) only expose their text boxes once asked to.
@@ -69,6 +101,7 @@ final class AccessibilitySystem: SystemUI {
     }
 
     func windowTitle(in pid: pid_t) -> String? {
+        if pid == Self.ownPID { return NSApp.keyWindow?.title }
         guard AXIsProcessTrusted() else { return nil }
         let app = AXUIElementCreateApplication(pid)
         var window: CFTypeRef?
@@ -79,6 +112,10 @@ final class AccessibilitySystem: SystemUI {
     }
 
     func textBeforeCursor(in field: any FocusedField, limit: Int) -> String? {
+        if let own = field as? OwnField {
+            let text = String(own.textBeforeCursor.suffix(limit))
+            return text.isEmpty ? nil : text
+        }
         guard let element = (field as? AXField)?.element else { return nil }
         guard let cursor = Self.selectedRange(element) else {
             // Only the kind of box, never its text: to see which apps don't share the cursor position.
@@ -105,12 +142,20 @@ final class AccessibilitySystem: SystemUI {
     }
 
     func isAlive(_ field: any FocusedField) -> Bool {
+        if let own = field as? OwnField { return own.textView?.window != nil }
         guard let field = field as? AXField else { return false }
         var role: CFTypeRef?
         return AXUIElementCopyAttributeValue(field.element, kAXRoleAttribute as CFString, &role) == .success
     }
 
     func insertDirectly(_ text: String, into field: any FocusedField) async -> Bool {
+        if let own = field as? OwnField {
+            guard let textView = own.textView, textView.window != nil else { return false }
+            let insertion = Spacing.prefix(after: own.textBeforeCursor.last, inserting: text) + text
+            textView.insertText(insertion, replacementRange: textView.selectedRange())
+            Log.insertion.notice("Inserted into Mumble's own window")
+            return true
+        }
         guard let element = (field as? AXField)?.element else { return false }
         var settable: DarwinBoolean = false
         guard AXUIElementIsAttributeSettable(element, kAXSelectedTextAttribute as CFString, &settable) == .success,

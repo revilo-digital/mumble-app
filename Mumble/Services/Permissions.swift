@@ -13,6 +13,12 @@ final class Permissions {
 
     var allGranted: Bool { microphone == .authorized && accessibility }
 
+    /// Fixed, never checked again: for pictures of the setup window.
+    init(microphone: AVAuthorizationStatus, accessibility: Bool) {
+        self.microphone = microphone
+        self.accessibility = accessibility
+    }
+
     init() {
         refresh()
         // macOS doesn't announce Accessibility changes, so check now and then.

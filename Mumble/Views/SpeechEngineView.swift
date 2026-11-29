@@ -52,7 +52,7 @@ struct SpeechEngineView: View {
     }
 }
 
-private struct WhisperStatusRow: View {
+struct WhisperStatusRow: View {
     let speech: SpeechEngines
 
     var body: some View {
@@ -65,21 +65,21 @@ private struct WhisperStatusRow: View {
             }
         case let .downloading(fraction):
             VStack(alignment: .leading) {
-                Text("Downloading… Apple's engine is used until it's ready.")
+                Text("Downloading Whisper… Apple's engine is used until it's ready.")
                 ProgressView(value: fraction)
             }
         case .loading:
             HStack {
                 ProgressView().controlSize(.small)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Getting ready…")
+                    Text("Getting Whisper ready…")
                     Text("The first time, setting it up for this Mac can take a few minutes. Apple's engine is used until then.")
                         .font(.callout).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
         case .ready:
-            Label("Ready", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+            Label("Whisper is ready", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
         case let .failed(reason):
             HStack {
                 VStack(alignment: .leading, spacing: 2) {

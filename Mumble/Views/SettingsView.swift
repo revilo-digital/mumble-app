@@ -360,8 +360,12 @@ private struct CustomWordRow: View {
 }
 
 /// Cleanup uses Apple Intelligence; say so if it's off.
-private struct CleanupStatus: View {
-    @State private var reason = AppleCleaner.unavailableReason
+struct CleanupStatus: View {
+    @State private var reason: String?
+
+    init(reason: String? = AppleCleaner.unavailableReason) {
+        _reason = State(initialValue: reason)
+    }
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
